@@ -1,0 +1,43 @@
+<script lang="ts">
+    import type { Handout } from "../lib/handout";
+    import HandoutForm from "./HandoutForm.svelte";
+    import HandoutPreview from "./HandoutPreview.svelte";
+
+    let {
+        handout = $bindable(),
+        index,
+        deleteHandout,
+    }: { handout: Handout; index: number; deleteHandout: (id: string) => void } = $props();
+</script>
+
+<div class="handout-row">
+    <div class="handout-index-col">
+        <p>No. {index + 1}</p>
+        <button onclick={() => deleteHandout(handout.id)}>削除</button>
+    </div>
+
+    <div class="input-container">
+        <HandoutForm sideName="front" id={handout.id} bind:side={handout.front} />
+        <HandoutForm sideName="back" id={handout.id} bind:side={handout.back} />
+    </div>
+
+    <div class="output-container">
+        <HandoutPreview sideName="front" side={handout.front} />
+        <HandoutPreview sideName="back" side={handout.back} />
+    </div>
+</div>
+
+<style>
+    .handout-row {
+        display: grid;
+        grid-template-columns: 5em 1fr 1fr;
+    }
+    .input-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .output-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+</style>
