@@ -33,7 +33,6 @@ let loadedFonts: string[] = [];
  * @returns 
  */
 export async function loadFont(fontFamily: string, text: string) {
-    console.log(`フォントロード開始: ${fontFamily}`);
     // フォント未指定か、デフォルトフォントはロードする必要なし
     if (["serif", "sans-serif"].includes(fontFamily)) {
         return;
@@ -46,6 +45,7 @@ export async function loadFont(fontFamily: string, text: string) {
     // ロードされていなければロードする
     const googleFontApiUrl = googleFontApiBaseUrl + fontFamily.replace(/ /g, "+");
     if (!loadedFonts.includes(fontFamily)) {
+        console.log(`フォントロード開始: ${fontFamily}`);
         const fontCssLink = document.createElement("link");
         fontCssLink.rel = "stylesheet";
         fontCssLink.href = googleFontApiUrl;
@@ -69,7 +69,7 @@ export async function loadFont(fontFamily: string, text: string) {
  * フォントをすべて読み込む
  */
 export async function loadAllFonts() {
-    fonts.forEach(font => {
-        loadFont(font, font);
-    });
+    await Promise.all(
+        fonts.map(font => loadFont(font, font))
+    );
 }

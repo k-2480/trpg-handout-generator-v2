@@ -76,13 +76,11 @@ export function wrapTextToCanvasWidth(context: CanvasRenderingContext2D, layout:
             const tailChar = lineChars.pop() ?? "";
 
             if (openBreakingCharacterRegex.test(tailChar) && !isBreakChar) {
-                console.log(`openBreakingCharacterRegex: ${tailChar}`);
                 nextLine = tailChar;
                 currentLine = lineChars.join("");
             }
 
             if (closeBreakingCharacterRegex.test(chars[i])) {
-                console.log(`closeBreakingCharacterRegex: ${chars[i]}`);
                 nextLine = tailChar;
                 currentLine = lineChars.join("");
             }
@@ -94,7 +92,6 @@ export function wrapTextToCanvasWidth(context: CanvasRenderingContext2D, layout:
         line += isBreakChar ? "" : chars[i];
     }
     lines.push(line);
-    console.log(lines);
 
     return lines;
 }
@@ -140,7 +137,6 @@ export function drawBody(
         fontSize -= 0.5;
         context.font = `${fontSize}px ${fontFamily}`;
         lines = wrapTextToCanvasWidth(context, layout, handoutText);
-        console.log(fontSize);
     }
 
     // 描画の開始

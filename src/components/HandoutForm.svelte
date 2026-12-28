@@ -6,8 +6,6 @@
 
     const caption = $derived(sideName === "front" ? "オモテ" : "ウラ");
     const patterns = Object.values(BackgroundPattern);
-
-    loadAllFonts();
 </script>
 
 <div class="input-forms">

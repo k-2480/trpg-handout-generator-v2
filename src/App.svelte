@@ -5,6 +5,8 @@
 
     import ToolBar from "./components/ToolBar.svelte";
     import HandoutRow from "./components/HandoutRow.svelte";
+    import { onMount } from "svelte";
+    import { loadAllFonts } from "./lib/fonts";
 
     const appName = "TRPGハンドアウト生成機";
     let handouts: Handout[] = $state([]);
@@ -44,6 +46,10 @@
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
         event.preventDefault();
     };
+
+    onMount(() => {
+        loadAllFonts();
+    });
 </script>
 
 <ToolBar {appName} {save} {open} />
