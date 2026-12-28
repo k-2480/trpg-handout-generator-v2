@@ -40,6 +40,10 @@
     const deleteHandout = (id: string) => {
         handouts = handouts.filter((handout) => handout.id !== id);
     };
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+    };
 </script>
 
 <ToolBar {appName} {save} {open} />
@@ -51,6 +55,8 @@
 </div>
 
 <button onclick={addHandout}>ハンドアウト追加 ＋</button>
+
+<svelte:window onbeforeunload={handleBeforeUnload} />
 
 <style>
     .handout-list {

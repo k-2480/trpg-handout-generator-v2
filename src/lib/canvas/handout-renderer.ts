@@ -1,4 +1,4 @@
-import type { HandoutText, HandoutSide } from '../handout';
+import { type HandoutText, type HandoutSide, BackgroundPattern } from '../handout';
 import type { Position } from './box-layout';
 import { BoxLayout } from './box-layout';
 import * as TextDrawing from "./text-drawing";
@@ -99,34 +99,127 @@ function fillBackgroundText(context: CanvasRenderingContext2D, side: HandoutSide
     context.restore();
 }
 
-function drawBackgroundPattern(context: CanvasRenderingContext2D) {
-    context.save();
-
+function drawPatternSunburst(context: CanvasRenderingContext2D) {
     const centerX = context.canvas.width / 2;
     const centerY = context.canvas.height / 2;
 
     context.translate(centerX, centerY);
 
-    let startPoint = { x: 0, y: 0 };
-    let endPoint = { x: 315, y: 0 };
-    let trials = 360;
+    let trials = 180;
     let angle = 0;
 
-    context.globalAlpha = 0.3;
+    let startPointX, startPointY, endPointX, endPointY;
 
+    context.lineWidth = 5;
     context.beginPath();
     for (let count = 1; count <= trials; count++) {
-        angle = Math.PI * count / 180;
-        startPoint.x = 0;
-        startPoint.y = 0;
-        endPoint.x = context.canvas.height * Math.cos(angle);
-        endPoint.y = context.canvas.height * Math.sin(angle);
+        angle = Math.PI * (count * 2) / 180;
+        startPointX = 0;
+        startPointY = 0;
+        endPointX = context.canvas.height * Math.cos(angle);
+        endPointY = context.canvas.height * Math.sin(angle);
 
-        context.moveTo(startPoint.x, startPoint.y);
-        context.lineTo(endPoint.x, endPoint.y);
+        context.moveTo(startPointX, startPointY);
+        context.lineTo(endPointX, endPointY);
     }
     context.closePath();
     context.stroke();
+}
+
+/**
+ * aとbの最大公約数を求める
+ * @param a 
+ * @param b 
+ * @returns 
+ */
+function gcd(a: number, b: number): number {
+    if (b === 0) {
+        return a;
+    } else {
+        return gcd(b, a % b);
+    }
+}
+
+function drawPatternCheckerBoard(context: CanvasRenderingContext2D) {
+    let width = context.canvas.width;
+    let height = context.canvas.height;
+
+    const size = gcd(width, height);
+    const cols = width / size;
+    const rows = height / size;
+
+    for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+            if ((i + j) % 2 === 0) {
+                context.fillRect(j * size, i * size, size, size);
+            }
+        }
+    }
+}
+
+function drawPatternCyberGrid(context: CanvasRenderingContext2D) {
+    const centerX = context.canvas.width / 2;
+    const centerY = context.canvas.height / 2;
+
+    context.translate(centerX, centerY);
+
+    const trials = 72;
+    let angle = 0;
+
+    let startPointX, startPointY, endPointX, endPointY;
+
+    context.beginPath();
+    for (let count = 1; count <= trials; count++) {
+        angle = Math.PI * count * 5 / 180;
+        startPointX = context.canvas.width / 10 * Math.cos(angle);
+        startPointY = 0;
+        endPointX = context.canvas.height * Math.cos(angle);
+        endPointY = context.canvas.height * Math.sin(angle);
+
+        context.moveTo(startPointX, startPointY);
+        context.lineTo(endPointX, endPointY);
+    }
+
+    const horizontalNum = 100;
+
+    for (let count = 0; count < horizontalNum; count += 0.5) {
+        startPointX = -1 * context.canvas.width / 2;
+        startPointY = (count * count * count) * 0.1;
+        endPointX = context.canvas.width;
+        endPointY = count * count * count * 0.1;
+
+        context.moveTo(startPointX, startPointY);
+        context.lineTo(endPointX, endPointY);
+        context.moveTo(startPointX, -1 * startPointY);
+        context.lineTo(endPointX, -1 * endPointY);
+    }
+    context.closePath();
+
+    context.stroke();
+}
+
+/**
+ * 背景模様の描画
+ * @param context 
+ */
+function drawBackgroundPattern(context: CanvasRenderingContext2D, side: HandoutSide) {
+    context.save();
+
+    context.globalAlpha = side.backgroundPatternOpacity;
+    context.strokeStyle = side.backgroundPatternColor;
+    context.fillStyle = side.backgroundPatternColor;
+
+    switch (side.backgroundPattern) {
+        case BackgroundPattern.SunBurst:
+            drawPatternSunburst(context);
+            break;
+        case BackgroundPattern.CheckerBoard:
+            drawPatternCheckerBoard(context);
+            break;
+        case BackgroundPattern.CyberGrid:
+            drawPatternCyberGrid(context);
+            break;
+    }
 
     context.restore();
 }
@@ -153,7 +246,7 @@ export async function renderHandout(
     ctx.fillStyle = side.backgroundColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    drawBackgroundPattern(ctx);
+    drawBackgroundPattern(ctx, side);
 
     ctx.textBaseline = "top";
 

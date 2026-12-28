@@ -1,10 +1,11 @@
 <script lang="ts">
-    import type { HandoutSide } from "../lib/handout";
+    import { type HandoutSide, BackgroundPattern } from "../lib/handout";
     import { fonts } from "../lib/fonts";
 
     let { sideName, id, side = $bindable() }: { sideName: "front" | "back"; id: string; side: HandoutSide } = $props();
 
     const caption = $derived(sideName === "front" ? "オモテ" : "ウラ");
+    const patterns = Object.values(BackgroundPattern);
 </script>
 
 <div class="input-forms">
@@ -112,7 +113,10 @@
         max="630"
         bind:value={side.backgroundTextSize} />
 
-    <label for="handout-{id}-{sideName}-background-text-opacity">背景文字透過率</label>
+    <label for="handout-{id}-{sideName}-background-text-color">背景文字色</label>
+    <input type="color" id="handout-{id}-{sideName}-background-text-color" bind:value={side.backgroundTextColor} />
+
+    <label for="handout-{id}-{sideName}-background-text-opacity">背景文字不透明度</label>
     <input
         type="range"
         id="handout-{id}-{sideName}-background-text-opacity"
@@ -129,6 +133,28 @@
         max="360"
         step="1"
         bind:value={side.backgroundTextRotation} />
+
+    <label for="handout-{id}-{sideName}-background-pattern">背景模様</label>
+    <select id="handout-{id}-{sideName}-background-pattern" bind:value={side.backgroundPattern}>
+        {#each patterns as pattern}
+            <option value={pattern}>{pattern}</option>
+        {/each}
+    </select>
+
+    <label for="handout-{id}-{sideName}-background-pattern-color">背景模様色</label>
+    <input
+        type="color"
+        id="handout-{id}-{sideName}-background-pattern-color"
+        bind:value={side.backgroundPatternColor} />
+
+    <label for="handout-{id}-{sideName}-background-pattern-opacity">背景模様不透明度</label>
+    <input
+        type="range"
+        id="handout-{id}-{sideName}-background-pattern-opacity"
+        min="0"
+        max="1"
+        step="0.1"
+        bind:value={side.backgroundPatternOpacity} />
 </div>
 
 <style>

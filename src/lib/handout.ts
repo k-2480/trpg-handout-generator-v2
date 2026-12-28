@@ -21,6 +21,13 @@ export type Image = {
  */
 export type SideName = "front" | "back";
 
+export enum BackgroundPattern {
+    None = "なし",
+    SunBurst = "放射",
+    CyberGrid = "サイバー空間",
+    CheckerBoard = "市松模様"
+}
+
 /**
  * ハンドアウトの片面情報
  */
@@ -37,6 +44,9 @@ export type HandoutSide = {
     backgroundTextColor: string;
     backgroundImage: Image;
     backgroundColor: string;
+    backgroundPattern: BackgroundPattern;
+    backgroundPatternColor: string;
+    backgroundPatternOpacity: number;
     textBoxOpacity: number;
     strokeColor: string;
     strokeLineWidth: number;

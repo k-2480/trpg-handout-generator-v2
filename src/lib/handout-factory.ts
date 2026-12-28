@@ -1,4 +1,4 @@
-import type { Handout, HandoutSide, HandoutText, SideName } from './handout';
+import { BackgroundPattern, type Handout, type HandoutSide, type HandoutText, type SideName } from './handout';
 
 function createDefaultHandoutText(value: string, color: string): HandoutText {
     let newHandoutText: HandoutText = {
@@ -28,6 +28,9 @@ function createDefaultHandoutSide(defaultTitle: string, defaultHeading: string, 
         backgroundTextColor: "#777",
         backgroundImage: { src: "", alt: "" },
         backgroundColor: defaultSideBackgroundColor,
+        backgroundPattern: BackgroundPattern.None,
+        backgroundPatternColor: "#777",
+        backgroundPatternOpacity: 0.2,
         textBoxOpacity: 1,
         strokeColor: "#000000",
         strokeLineWidth: 1,
@@ -77,6 +80,9 @@ function createDefaultHandoutSideFromParsedJSON(side: HandoutSide, sideName: Sid
         backgroundTextRotation: side.backgroundTextRotation ?? 0,
         backgroundTextOpacity: side.backgroundTextOpacity ?? 0.2,
         backgroundTextColor: side.backgroundTextColor ?? "#777",
+        backgroundPattern: side.backgroundPattern ?? BackgroundPattern.None,
+        backgroundPatternColor: side.backgroundPatternColor ?? "#777",
+        backgroundPatternOpacity: side.backgroundPatternOpacity ?? 0.2,
         backgroundImage: {
             src: side.backgroundImage ? (side.backgroundImage.src ?? "") : "",
             alt: side.backgroundImage ? (side.backgroundImage.alt ?? "") : "",
