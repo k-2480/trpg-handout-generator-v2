@@ -23,3 +23,53 @@ export const fonts: string[] = [
     "Zen Antique",
     "Zen Old Mincho",
 ];
+
+/** ロード済みフォント一覧 */
+let loadedFonts: string[] = [];
+
+/**
+ * フォントをロードする
+ * @param side 
+ * @returns 
+ */
+export async function loadFont(fontFamily: string, text: string) {
+    console.log(`フォントロード開始: ${fontFamily}`);
+    // フォント未指定か、デフォルトフォントはロードする必要なし
+    if (["serif", "sans-serif"].includes(fontFamily)) {
+        return;
+    }
+    if (!fonts.includes(fontFamily)) {
+        console.warn("指定できないフォントです。");
+        return;
+    }
+
+    // ロードされていなければロードする
+    const googleFontApiUrl = googleFontApiBaseUrl + fontFamily.replace(/ /g, "+");
+    if (!loadedFonts.includes(fontFamily)) {
+        const fontCssLink = document.createElement("link");
+        fontCssLink.rel = "stylesheet";
+        fontCssLink.href = googleFontApiUrl;
+
+        await new Promise<void>((resolve, reject) => {
+            fontCssLink.onload = () => resolve();
+            fontCssLink.onerror = () => reject(new Error("CSSの読み込みに失敗しました。"));
+            document.head.appendChild(fontCssLink);
+        });
+
+        await document.fonts.load(`16px "${fontFamily}"`);
+        loadedFonts.push(fontFamily);
+
+        console.log(`ロード完了：${fontFamily}`);
+    }
+
+    await document.fonts.load(`16px "${fontFamily}"`, text);
+}
+
+/**
+ * フォントをすべて読み込む
+ */
+export async function loadAllFonts() {
+    fonts.forEach(font => {
+        loadFont(font, font);
+    });
+}

@@ -2,41 +2,18 @@ import { type HandoutText, type HandoutSide, BackgroundPattern } from '../handou
 import type { Position } from './box-layout';
 import { BoxLayout } from './box-layout';
 import * as TextDrawing from "./text-drawing";
-import { googleFontApiBaseUrl, fonts } from "../fonts";
+import { loadFont } from '../fonts';
 
-let loadedFonts: string[] = [];
+type BackgroundPatternCanvasBuffer = {
+    cachedPattern: BackgroundPattern,
+    canvas: HTMLCanvasElement
+};
 
-async function loadFont(side: HandoutSide) {
-    console.log(`フォントロード開始: ${side.fontFamily}`);
-    // フォント未指定か、デフォルトフォントはロードする必要なし
-    if (["serif", "sans-serif"].includes(side.fontFamily) || !fonts.includes(side.fontFamily)) {
-        console.warn("指定できないフォントです。");
-        return;
-    }
+/** 背景模様用キャンバスのキャッシュ（描画が重たいため用意） */
+let buffers: BackgroundPatternCanvasBuffer[] = [];
 
-    // ロードされていなければロードする
-    const googleFontApiUrl = googleFontApiBaseUrl + side.fontFamily.replace(/ /g, "+");
-    if (!loadedFonts.includes(side.fontFamily)) {
-        const fontCssLink = document.createElement("link");
-        fontCssLink.rel = "stylesheet";
-        fontCssLink.href = googleFontApiUrl;
-
-        await new Promise<void>((resolve, reject) => {
-            fontCssLink.onload = () => resolve();
-            fontCssLink.onerror = () => reject(new Error("CSSの読み込みに失敗しました。"));
-            document.head.appendChild(fontCssLink);
-        });
-
-        await document.fonts.load(`16px "${side.fontFamily}"`);
-        loadedFonts.push(side.fontFamily);
-
-        console.log(`ロード完了：${side.fontFamily}`);
-    }
-
-    const text = side.title.value + side.heading.value + side.name.value + side.notice.value + side.body.value + side.backgroundText;
-
-    await document.fonts.load(`16px "${side.fontFamily}"`, text);
-}
+/** 染色用キャンバス */
+const tintedCanvas = document.createElement("canvas");
 
 /**
  * 改行なしのLayoutとHandoutTextから高さを求める
@@ -198,30 +175,171 @@ function drawPatternCyberGrid(context: CanvasRenderingContext2D) {
     context.stroke();
 }
 
+function drawPatternChaos(context: CanvasRenderingContext2D) {
+    const size = 4;
+    const threshold = 10;
+    const mod = 20;
+
+    for (let y = 0; y < context.canvas.height; y += size) {
+        for (let x = 0; x < context.canvas.width; x += size) {
+            let result = ((x * y) & (x ^ y)) % mod;
+            if (result < threshold) context.fillRect(x, y, size, size);
+        }
+    }
+}
+
+function divideRect(ctx: CanvasRenderingContext2D, offsetX: number, offsetY: number, width: number, height: number, depth: number) {
+    if (depth > 10) return;
+    if (width < 5 || height < 5) return;
+
+    const isVertical = (depth % 2 !== 0);
+    const ratio = 0.25 + 0.57 * Math.abs(
+        Math.sin(offsetX * 0.017 + offsetY * 0.011 + depth)
+    );
+
+    let startX, startY, endX, endY;
+
+    if (isVertical) {
+        const leftWidth = width * ratio;
+        const rightWidth = width - leftWidth;
+
+        startX = offsetX + leftWidth;
+        startY = offsetY;
+
+        endX = startX;
+        endY = startY + height;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        divideRect(ctx, offsetX, offsetY, leftWidth, height, depth + 1);
+        divideRect(ctx, offsetX + leftWidth, offsetY, rightWidth, height, depth + 1);
+    } else {
+        const topHeight = height * ratio;
+        const bottomHeight = height - topHeight;
+
+        startX = offsetX;
+        startY = offsetY + topHeight;
+
+        endX = startX + width;
+        endY = startY;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        divideRect(ctx, offsetX, offsetY, width, topHeight, depth + 1);
+        divideRect(ctx, offsetX, offsetY + topHeight, width, bottomHeight, depth + 1);
+    }
+}
+
+function drawPatternFractalBox(context: CanvasRenderingContext2D) {
+    divideRect(context, 0, 0, context.canvas.width, context.canvas.height, 0);
+}
+
+function drawTintedPattern(
+    context: CanvasRenderingContext2D,
+    patternCanvas: HTMLCanvasElement,
+    color: string,
+    opacity: number
+) {
+    // 最初のみ染色用キャンバスのサイズを合わせる
+    if (tintedCanvas.width !== patternCanvas.width || tintedCanvas.height !== patternCanvas.height) {
+        tintedCanvas.width = patternCanvas.width;
+        tintedCanvas.height = patternCanvas.height;
+    }
+
+    const ctx = tintedCanvas.getContext("2d");
+    if (!ctx) return;
+
+    // 前回分削除
+    ctx.clearRect(0, 0, tintedCanvas.width, tintedCanvas.height);
+
+    ctx.save();
+
+    // 染色用に単色で塗りつぶす
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, tintedCanvas.width, tintedCanvas.height);
+
+    // 背景模様キャッシュキャンバスに、既存のものを残しつつ色だけ反映
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(patternCanvas, 0, 0);
+
+    ctx.restore();
+
+    context.save();
+
+    // 本来反映すべきキャンバスに透明度を考慮しつつ
+    // 背景模様キャンバスキャッシュから復元
+    context.globalAlpha = opacity;
+    context.drawImage(tintedCanvas, 0, 0);
+
+    context.restore();
+}
+
 /**
  * 背景模様の描画
  * @param context 
  */
 function drawBackgroundPattern(context: CanvasRenderingContext2D, side: HandoutSide) {
     context.save();
+    const existsBuffer = buffers.some(element => element.cachedPattern === side.backgroundPattern);
 
-    context.globalAlpha = side.backgroundPatternOpacity;
-    context.strokeStyle = side.backgroundPatternColor;
-    context.fillStyle = side.backgroundPatternColor;
+    if (existsBuffer) {
+        console.log(`背景模様キャンバスのキャッシュが見つかりました: ${side.backgroundPattern}`);
+        const bufferedCanvas = buffers.filter(element => element.cachedPattern === side.backgroundPattern)
+            .map(element => element.canvas)[0];
+        const bufferedContext = bufferedCanvas.getContext("2d");
+        if (!bufferedContext) throw new Error("バッファキャンバスのコンテキストが取得できませんでした。");
+
+        drawTintedPattern(context, bufferedCanvas, side.backgroundPatternColor, side.backgroundPatternOpacity);
+
+        return;
+    }
+
+    console.log(`背景模様キャッシュがないので作成します: ${side.backgroundPattern}`);
+
+    let patternCanvas = document.createElement("canvas");
+    patternCanvas.width = context.canvas.width;
+    patternCanvas.height = context.canvas.height;
+    let patternContext = patternCanvas.getContext("2d");
+    if (!patternContext) throw new Error("バッファキャンバスのコンテキストが取得できませんでした。");
+
+    patternContext.fillStyle = "#FFF";
+    patternContext.strokeStyle = "#FFF";
+    patternContext.globalAlpha = 1;
 
     switch (side.backgroundPattern) {
         case BackgroundPattern.SunBurst:
-            drawPatternSunburst(context);
+            drawPatternSunburst(patternContext);
             break;
         case BackgroundPattern.CheckerBoard:
-            drawPatternCheckerBoard(context);
+            drawPatternCheckerBoard(patternContext);
             break;
         case BackgroundPattern.CyberGrid:
-            drawPatternCyberGrid(context);
+            drawPatternCyberGrid(patternContext);
+            break;
+        case BackgroundPattern.Chaos:
+            drawPatternChaos(patternContext);
+            break;
+        case BackgroundPattern.FractalBox:
+            drawPatternFractalBox(patternContext);
             break;
     }
 
+    drawTintedPattern(context, patternCanvas, side.backgroundPatternColor, side.backgroundPatternOpacity);
+
     context.restore();
+
+    if (!buffers.some(element => element.cachedPattern === side.backgroundPattern)) {
+        buffers.push({
+            cachedPattern: side.backgroundPattern,
+            canvas: patternCanvas
+        });
+    }
 }
 
 /**
@@ -239,7 +357,14 @@ export async function renderHandout(
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    await loadFont(side);
+    await loadFont(side.fontFamily, [
+        side.title.value,
+        side.heading.value,
+        side.name.value,
+        side.notice.value,
+        side.body.value,
+        side.backgroundText
+    ].join());
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 

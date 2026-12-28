@@ -1,11 +1,13 @@
 <script lang="ts">
     import { type HandoutSide, BackgroundPattern } from "../lib/handout";
-    import { fonts } from "../lib/fonts";
+    import { fonts, loadAllFonts } from "../lib/fonts";
 
     let { sideName, id, side = $bindable() }: { sideName: "front" | "back"; id: string; side: HandoutSide } = $props();
 
     const caption = $derived(sideName === "front" ? "オモテ" : "ウラ");
     const patterns = Object.values(BackgroundPattern);
+
+    loadAllFonts();
 </script>
 
 <div class="input-forms">

@@ -25,7 +25,9 @@ export enum BackgroundPattern {
     None = "なし",
     SunBurst = "放射",
     CyberGrid = "サイバー空間",
-    CheckerBoard = "市松模様"
+    CheckerBoard = "市松模様",
+    Chaos = "カオス",
+    FractalBox = "フラクタル矩形",
 }
 
 /**
