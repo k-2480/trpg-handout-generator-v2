@@ -73,8 +73,8 @@
     });
 </script>
 
-<div class="output-preview">
-    <p>{caption}</p>
+<div class="output-preview {sideName}">
+    <h2>{caption}</h2>
     <!-- 実際は630x900くらいがハンドアウトとして文字が潰れないくらいで丁度いいかも CSSで大きさは整えるとして -->
     <canvas
         bind:this={canvas}
@@ -86,12 +86,19 @@
 
 <style>
     canvas {
+        position: sticky;
+        top: 80px;
         border: 1px solid gray;
         width: 100%;
     }
 
+    h2 {
+        margin-left: 1em;
+        margin-right: 1em;
+    }
+
     .output-preview {
-        background-color: #aaa;
-        background-image: repeating-linear-gradient(135deg, #ddd 0, #ddd 8px, #eee 8px, #eee 16px);
+        border-top: 1px solid #ccc;
+        border-bottom: 1px solid #ccc;
     }
 </style>

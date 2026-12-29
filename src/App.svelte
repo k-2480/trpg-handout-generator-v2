@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Handout } from "./lib/handout";
 
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import { createDefaultHandout } from "./lib/handout-factory";
     import { saveHandout, openHandout } from "./lib/handout-file";
     import { loadAllFonts } from "./lib/fonts";
@@ -10,9 +10,7 @@
     import ToolBar from "./components/ToolBar.svelte";
     import HandoutRow from "./components/HandoutRow.svelte";
     import { exportState } from "./lib/export/export-state.svelte";
-    import { startImportProgress, endImportProgress } from "./lib/import-state.svelte";
-
-    const appName = "TRPGハンドアウト生成機";
+    import { startProgress, endProgress } from "./lib/progress.svelte";
 
     const maxUploadFileSize = 5 * 1024 * 1024;
     const errorMessage = {
@@ -31,8 +29,6 @@
     const open = async (event: Event) => {
         const target = event.target as HTMLInputElement;
         const file = (target.files as FileList)[0];
-
-        startImportProgress("読み込み中です。");
 
         try {
             if (!file) {
@@ -61,6 +57,8 @@
                 return;
             }
 
+            startProgress("読み込み中");
+
             const loadedHandouts = await openHandout(file);
             if (loadedHandouts.length === 0) return;
 
@@ -71,7 +69,7 @@
             console.error(error);
             alert(`取り込みが失敗しました：${error}`);
         } finally {
-            endImportProgress();
+            endProgress();
         }
     };
 
@@ -85,8 +83,39 @@
         handouts.push(createDefaultHandout());
     };
 
-    const deleteHandout = (id: string) => {
-        handouts = handouts.filter((handout) => handout.id !== id);
+    const deleteHandout = async (id: string, index: number) => {
+        if (!confirm(`No.${index + 1} のハンドアウトを削除しますか？`)) {
+            return;
+        }
+        try {
+            startProgress(`ハンドアウト No.${index + 1} を削除中です`);
+
+            // 画面更新待機用
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+            handouts = handouts.filter((handout) => handout.id !== id);
+        } finally {
+            endProgress();
+        }
+    };
+
+    const copyHandout = async (id: string) => {
+        const index = handouts.findIndex((handout) => handout.id === id);
+        if (index === -1) return;
+
+        try {
+            startProgress(`ハンドアウトを複製しています`);
+
+            // 画面更新待機用
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+            const copiedHandout = $state.snapshot(handouts[index]);
+            copiedHandout.id = crypto.randomUUID();
+
+            handouts.splice(index + 1, 0, copiedHandout);
+        } finally {
+            endProgress();
+        }
     };
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -98,21 +127,36 @@
     });
 </script>
 
-<ToolBar {appName} {save} {open} {exportForUdonarium} />
+<ToolBar {save} {open} {exportForUdonarium} {addHandout} handoutNum={handouts.length} />
 
 <div class="handout-list">
+    {#if handouts.length === 0}
+        <div class="handout-row flex-center">
+            <button onclick={addHandout}>「ハンドアウト新規作成」からハンドアウトを追加してください。</button>
+        </div>
+    {/if}
     {#each handouts as handout, index (handout.id)}
-        <HandoutRow bind:handout={handouts[index]} {index} {deleteHandout} />
+        <HandoutRow bind:handout={handouts[index]} {index} {deleteHandout} {copyHandout} />
     {/each}
 </div>
-
-<button onclick={addHandout}>ハンドアウト追加 ＋</button>
 
 <svelte:window onbeforeunload={handleBeforeUnload} />
 
 <style>
-    .handout-list {
-        border: 1px solid gray;
-        padding: 1px;
+    .flex-center {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        button {
+            font-size: 32px;
+            background-color: white;
+            color: #ccc;
+
+            border: 5px dashed #ccc;
+            border-radius: 20px;
+
+            margin: 15px;
+            padding: 20px;
+        }
     }
 </style>

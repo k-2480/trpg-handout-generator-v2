@@ -114,7 +114,7 @@ export async function exportHandoutForUdonarium(handouts: Handout[]) {
         return;
     }
 
-    startExportProgress(handouts.length, "ハンドアウトを画像化しています。");
+    startExportProgress(handouts.length, "ハンドアウトを画像化しています");
 
     try {
 
@@ -153,7 +153,7 @@ export async function exportHandoutForUdonarium(handouts: Handout[]) {
         deckXml = createDeckXml(cardXmlList);
         zip.file("data.xml", deckXml);
 
-        startExportProgress(100, "ZIPファイルに圧縮しています。");
+        startExportProgress(100, "ZIPファイルに圧縮しています");
         const content: Blob = await zip.generateAsync({ type: "blob" }, (metadata) => {
             exportState.progress = metadata.percent;
         });

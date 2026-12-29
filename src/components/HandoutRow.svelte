@@ -2,18 +2,28 @@
     import type { Handout } from "../lib/handout";
     import HandoutForm from "./HandoutForm.svelte";
     import HandoutPreview from "./HandoutPreview.svelte";
+    import { progressState } from "../lib/progress.svelte";
 
     let {
         handout = $bindable(),
         index,
         deleteHandout,
-    }: { handout: Handout; index: number; deleteHandout: (id: string) => void } = $props();
+        copyHandout,
+    }: {
+        handout: Handout;
+        index: number;
+        deleteHandout: (id: string, index: number) => void;
+        copyHandout: (id: string) => void;
+    } = $props();
 </script>
 
 <div class="handout-row">
     <div class="handout-index-col">
         <p>No. {index + 1}</p>
-        <button onclick={() => deleteHandout(handout.id)}>削除</button>
+        <button class="delete" onclick={() => deleteHandout(handout.id, index)} disabled={progressState.inProgress}>
+            削除
+        </button>
+        <button class="copy" onclick={() => copyHandout(handout.id)} disabled={progressState.inProgress}>複製</button>
     </div>
 
     <div class="input-container">
@@ -48,18 +58,31 @@
         align-items: center;
         padding: 0.5em;
 
-        background-color: #eee;
+        background-color: #ddd;
 
         button {
             padding: 0.5em;
-            background-color: #aa3333;
             color: #fff;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-        }
-        button:hover {
-            background-color: #ff5555;
+            margin-bottom: 5px;
+
+            &.delete {
+                background-color: #aa3333;
+
+                &:hover {
+                    background-color: #ff5555;
+                }
+            }
+
+            &.copy {
+                background-color: #3333aa;
+
+                &:hover {
+                    background-color: #5555ff;
+                }
+            }
         }
     }
 </style>
