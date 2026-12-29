@@ -1,6 +1,7 @@
 {
+    "$schema": "./node_modules/wrangler/config-schema.json",
     "name": "trpg-handout-generator-v2",
-    "compatibility_date": "2026-12-29",
+    "compatibility_date": "2026-12-30",
     "assets": {
         "directory": "./dist"
     }
