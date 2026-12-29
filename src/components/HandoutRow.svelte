@@ -31,6 +31,7 @@
     .handout-row {
         display: grid;
         grid-template-columns: 5em 1fr 1fr;
+        padding: 1rem;
     }
     .input-container {
         display: grid;
@@ -39,5 +40,26 @@
     .output-container {
         display: grid;
         grid-template-columns: 1fr 1fr;
+    }
+
+    .handout-index-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.5em;
+
+        background-color: #eee;
+
+        button {
+            padding: 0.5em;
+            background-color: #aa3333;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ff5555;
+        }
     }
 </style>

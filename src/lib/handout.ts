@@ -9,14 +9,6 @@ export type HandoutText = {
 };
 
 /**
- * ハンドアウト内で扱う画像情報
- */
-export type Image = {
-    src: string;
-    alt: string;
-};
-
-/**
  * ハンドアウトの片面がどちら面かを表す情報
  */
 export type SideName = "front" | "back";
@@ -28,6 +20,10 @@ export enum BackgroundPattern {
     CheckerBoard = "市松模様",
     Chaos = "カオス",
     FractalBox = "フラクタル矩形",
+}
+
+export function isBackgroundPattern(pattern: string): pattern is BackgroundPattern {
+    return (Object.values(BackgroundPattern) as string[]).includes(pattern);
 }
 
 /**
@@ -44,7 +40,6 @@ export type HandoutSide = {
     backgroundTextRotation: number;
     backgroundTextOpacity: number;
     backgroundTextColor: string;
-    backgroundImage: Image;
     backgroundColor: string;
     backgroundPattern: BackgroundPattern;
     backgroundPatternColor: string;

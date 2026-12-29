@@ -1,0 +1,8 @@
+export const FORM_TEXT_MAX_LENGTH = {
+    TITLE: 100,
+    HEADING: 20,
+    NAME: 100,
+    NOTICE: 100,
+    BODY: 2048,
+    BACKGROUND_TEXT: 50
+};

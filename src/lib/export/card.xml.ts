@@ -7,7 +7,8 @@ export function escapeXml(value: string): string {
         "'": "&apos;",
     };
 
-    return value.replace(/[&<>"']/g, (char) => entities[char]);
+    return value.replace(/[&<>"']/g, (char) => entities[char])
+        .replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "");
 }
 
 export function createCardXml(frontImageFileName: string, backImageFileName: string, frontName: string, backName: string, backDetail: string) {

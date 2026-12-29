@@ -73,7 +73,7 @@
     });
 </script>
 
-<div>
+<div class="output-preview">
     <p>{caption}</p>
     <!-- 実際は630x900くらいがハンドアウトとして文字が潰れないくらいで丁度いいかも CSSで大きさは整えるとして -->
     <canvas
@@ -87,5 +87,11 @@
 <style>
     canvas {
         border: 1px solid gray;
+        width: 100%;
+    }
+
+    .output-preview {
+        background-color: #aaa;
+        background-image: repeating-linear-gradient(135deg, #ddd 0, #ddd 8px, #eee 8px, #eee 16px);
     }
 </style>

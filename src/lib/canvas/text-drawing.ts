@@ -117,7 +117,13 @@ export function drawBody(
 
     const lineSpace = layout.lineSpace;
     const handoutText = text.value;
+    const maxFontSize = 128;
+
     let fontSize = text.fontSize;
+
+    if (!Number.isFinite(fontSize) || fontSize > maxFontSize) {
+        fontSize = maxFontSize;
+    }
 
     context.font = `${fontSize}px ${fontFamily}`;
 
@@ -132,9 +138,10 @@ export function drawBody(
 
     while (
         (lines.length + 1) * (fontSize + lineSpace) >= bodyHeight &&
-        fontSize > 6
+        fontSize > 12
     ) {
-        fontSize -= 0.5;
+        console.log(`drawBody: fontSie=${fontSize}`);
+        fontSize -= 1;
         context.font = `${fontSize}px ${fontFamily}`;
         lines = wrapTextToCanvasWidth(context, layout, handoutText);
     }

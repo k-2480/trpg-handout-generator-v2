@@ -129,7 +129,19 @@ export async function exportHandoutForUdonarium(handouts: Handout[]) {
         });
 
         // 各ハンドアウトのzip情報生成完了まで待って取得
-        const handoutInfoList: ExportHandoutInfo[] = await Promise.all(promises);
+        const settledPromises = await Promise.allSettled(promises);
+        const handoutInfoList: ExportHandoutInfo[] = settledPromises.filter(result => result.status === "fulfilled").map(result => result.value);
+        if (handoutInfoList.length === 0) {
+            alert("エクスポート対象がありません。");
+            endExportProgress();
+            return;
+        }
+        // TODO: 今は失敗したものは警告するだけで継続させるが、後でちゃんとハンドリングする
+        const rejectedResults = settledPromises.filter(result => result.status === "rejected").map(result => result.reason);
+        if (rejectedResults.length > 0) {
+            alert("一部のハンドアウトが正常にエクスポートできませんでした。");
+            console.warn(rejectedResults);
+        }
 
         // 各ハンドアウトの画像をzipに詰め、デッキXMLにも追加する
         handoutInfoList.forEach(handoutInfo => {

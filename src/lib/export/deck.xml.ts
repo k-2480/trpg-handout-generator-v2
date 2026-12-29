@@ -1,5 +1,5 @@
 export function createDeckXml(cardXmlList: string[]) {
-  return `<?xml version="1.0" encoding="UTF-8"?>
+    return `<?xml version="1.0" encoding="UTF-8"?>
 <card-stack location.name="table" location.x="500" location.y="375" posZ="0" rotate="0" zindex="11" owner="" isShowTotal="true">
   <data name="card-stack">
   <data name="image">

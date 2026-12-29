@@ -30,6 +30,9 @@ function loadHandout(jsonString: string): Handout[] {
     if (!Array.isArray(parsedJson)) {
         throw new Error("読み込んだファイルが配列形式ではありません。");
     }
+    if (parsedJson.length > 100 && !confirm("100枚を超えるハンドアウトの復元は動作が重たくなるため推奨されません。読み込んでもよろしいですか？")) {
+        return [];
+    }
 
     let loadedHandouts: Handout[] = [];
 

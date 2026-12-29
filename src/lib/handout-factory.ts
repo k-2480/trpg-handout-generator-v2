@@ -1,4 +1,59 @@
-import { BackgroundPattern, type Handout, type HandoutSide, type HandoutText, type SideName } from './handout';
+import { BackgroundPattern, isBackgroundPattern, type Handout, type HandoutSide, type HandoutText, type SideName } from './handout';
+import { FORM_TEXT_MAX_LENGTH } from './form-settings';
+import { fonts } from './fonts';
+
+const defaultValue = {
+    front: {
+        title: "HANDOUT",
+        heading: "使命",
+        name: "名称",
+        notice: "注釈",
+        body: "本文",
+        titleTextColor: "#000000",
+        textColor: "#000000",
+        backgroundColor: "#FFFFFF"
+    },
+    back: {
+        title: "HANDOUT",
+        heading: "秘密",
+        name: "名称",
+        notice: "注釈",
+        body: "本文",
+        titleTextColor: "#FFFFFF",
+        textColor: "#000000",
+        backgroundColor: "#000000"
+    }
+};
+
+function normalizeColor(value: string, defaultColor: string) {
+    if (!value || typeof value !== "string" || !CSS.supports("color", value)) return defaultColor;
+
+    return value;
+}
+
+function normalizeNumber(value: number, min: number, max: number, defaultNum: number) {
+    if (!Number.isFinite(value) || value < min || max < value) return defaultNum;
+
+    return value;
+}
+
+function normalizeText(value: string, max: number, defaultText: string) {
+    if (!value || typeof value !== "string" || value.length > max) return defaultText;
+
+    return value;
+}
+
+function normalizePattern(value: string, defaultPattern: BackgroundPattern) {
+    if (!value || !isBackgroundPattern(value)) return defaultPattern;
+
+    return value;
+}
+
+function normalizeFont(value: string, defaultFont: string) {
+    if (!value || !fonts.includes(value)) return defaultFont;
+
+    return value;
+}
 
 function createDefaultHandoutText(value: string, color: string): HandoutText {
     let newHandoutText: HandoutText = {
@@ -11,23 +66,21 @@ function createDefaultHandoutText(value: string, color: string): HandoutText {
     return newHandoutText;
 }
 
-function createDefaultHandoutSide(defaultTitle: string, defaultHeading: string, sideName: SideName): HandoutSide {
-    const defaultSideTextTitleColor = sideName === "front" ? "#000000" : "#FFFFFF";
-    const defaultSideBackgroundColor = sideName === "front" ? "#FFFFFF" : "#000000";
+function createDefaultHandoutSide(sideName: SideName): HandoutSide {
+    const def = defaultValue[sideName];
 
     let newHandoutSide: HandoutSide = {
-        title: createDefaultHandoutText(defaultTitle, defaultSideTextTitleColor),
-        heading: createDefaultHandoutText(defaultHeading, "#000000"),
-        name: createDefaultHandoutText("名称", "#000000"),
-        notice: createDefaultHandoutText("注釈", "#000000"),
-        body: createDefaultHandoutText("本文", "#000000"),
+        title: createDefaultHandoutText(def.title, def.titleTextColor),
+        heading: createDefaultHandoutText(def.heading, def.textColor),
+        name: createDefaultHandoutText(def.name, def.textColor),
+        notice: createDefaultHandoutText(def.notice, def.textColor),
+        body: createDefaultHandoutText(def.body, def.textColor),
         backgroundText: "",
         backgroundTextSize: 64,
         backgroundTextRotation: 0,
         backgroundTextOpacity: 0.2,
         backgroundTextColor: "#777",
-        backgroundImage: { src: "", alt: "" },
-        backgroundColor: defaultSideBackgroundColor,
+        backgroundColor: def.backgroundColor,
         backgroundPattern: BackgroundPattern.None,
         backgroundPatternColor: "#777",
         backgroundPatternOpacity: 0.2,
@@ -44,8 +97,8 @@ function createDefaultHandoutSide(defaultTitle: string, defaultHeading: string, 
 export function createDefaultHandout(): Handout {
     let newHandout: Handout = {
         id: crypto.randomUUID(),
-        front: createDefaultHandoutSide("HANDOUT", "使命", "front"),
-        back: createDefaultHandoutSide("HANDOUT", "秘密", "back"),
+        front: createDefaultHandoutSide("front"),
+        back: createDefaultHandoutSide("back"),
     };
 
     return newHandout;
@@ -55,9 +108,13 @@ export function createDefaultHandout(): Handout {
 
 export function createDefaultHandoutFromParsedJSON(handout: Handout): Handout {
     let newHandout: Handout = {
-        id: handout.id ? handout.id : crypto.randomUUID(),
-        front: createDefaultHandoutSideFromParsedJSON(handout.front, "front"),
-        back: createDefaultHandoutSideFromParsedJSON(handout.back, "back"),
+        id: crypto.randomUUID(),
+        front: handout && handout.front
+            ? createDefaultHandoutSideFromParsedJSON(handout.front, "front")
+            : createDefaultHandoutSide("front"),
+        back: handout && handout.back
+            ? createDefaultHandoutSideFromParsedJSON(handout.back, "back")
+            : createDefaultHandoutSide("back"),
     };
 
     return newHandout;
@@ -66,44 +123,58 @@ export function createDefaultHandoutFromParsedJSON(handout: Handout): Handout {
 
 function createDefaultHandoutSideFromParsedJSON(side: HandoutSide, sideName: SideName): HandoutSide {
     let sideTitle = side.title;
-    sideTitle.color = side.title.color ?? (sideName === "front" ? "#000000" : "#FFFFFF");
-    const defaultSideBackgroundColor = sideName === "front" ? "#FFFFFF" : "#000000";
+    const def = defaultValue[sideName];
+
+    if (!sideTitle || typeof sideTitle !== "object" || Array.isArray(sideTitle)) {
+        sideTitle = createDefaultHandoutText("HANDOUT", def.titleTextColor);
+    }
+
+    sideTitle.color = normalizeColor(sideTitle.color, def.titleTextColor);
 
     let newHandoutSide: HandoutSide = {
-        title: createDefaultHandoutTextFromParsedJSON(sideTitle),
-        heading: createDefaultHandoutTextFromParsedJSON(side.heading),
-        name: createDefaultHandoutTextFromParsedJSON(side.name),
-        notice: createDefaultHandoutTextFromParsedJSON(side.notice),
-        body: createDefaultHandoutTextFromParsedJSON(side.body),
-        backgroundText: side.backgroundText ?? "",
-        backgroundTextSize: side.backgroundTextSize ?? 64,
-        backgroundTextRotation: side.backgroundTextRotation ?? 0,
-        backgroundTextOpacity: side.backgroundTextOpacity ?? 0.2,
-        backgroundTextColor: side.backgroundTextColor ?? "#777",
-        backgroundPattern: side.backgroundPattern ?? BackgroundPattern.None,
-        backgroundPatternColor: side.backgroundPatternColor ?? "#777",
-        backgroundPatternOpacity: side.backgroundPatternOpacity ?? 0.2,
-        backgroundImage: {
-            src: side.backgroundImage ? (side.backgroundImage.src ?? "") : "",
-            alt: side.backgroundImage ? (side.backgroundImage.alt ?? "") : "",
-        },
-        backgroundColor: side.backgroundColor ?? defaultSideBackgroundColor,
-        textBoxOpacity: side.textBoxOpacity ?? 1,
-        strokeColor: side.strokeColor ?? "#000000",
-        strokeLineWidth: side.strokeLineWidth ?? 1,
-        noticeBackgroundColor: side.noticeBackgroundColor ?? "#EEE",
-        fontFamily: side.fontFamily ?? "serif"
+        title:
+            createDefaultHandoutTextFromParsedJSON(sideTitle, FORM_TEXT_MAX_LENGTH.TITLE),
+        heading:
+            side.heading
+                ? createDefaultHandoutTextFromParsedJSON(side.heading, FORM_TEXT_MAX_LENGTH.HEADING)
+                : createDefaultHandoutText(def.heading, def.textColor),
+        name:
+            side.name
+                ? createDefaultHandoutTextFromParsedJSON(side.name, FORM_TEXT_MAX_LENGTH.NAME)
+                : createDefaultHandoutText(def.name, def.textColor),
+        notice:
+            side.notice
+                ? createDefaultHandoutTextFromParsedJSON(side.notice, FORM_TEXT_MAX_LENGTH.NOTICE)
+                : createDefaultHandoutText(def.notice, def.textColor),
+        body:
+            side.body
+                ? createDefaultHandoutTextFromParsedJSON(side.body, FORM_TEXT_MAX_LENGTH.BODY)
+                : createDefaultHandoutText(def.body, def.textColor),
+        backgroundText: normalizeText(side.backgroundText, FORM_TEXT_MAX_LENGTH.BACKGROUND_TEXT, ""),
+        backgroundTextSize: normalizeNumber(side.backgroundTextSize, 6, 630, 64),
+        backgroundTextRotation: normalizeNumber(side.backgroundTextRotation, 0, 360, 0),
+        backgroundTextOpacity: normalizeNumber(side.backgroundTextOpacity, 0, 1, 0.2),
+        backgroundTextColor: normalizeColor(side.backgroundTextColor, "#777"),
+        backgroundPattern: normalizePattern(side.backgroundPattern, BackgroundPattern.None),
+        backgroundPatternColor: normalizeColor(side.backgroundPatternColor, "#777"),
+        backgroundPatternOpacity: normalizeNumber(side.backgroundPatternOpacity, 0, 1, 0.2),
+        backgroundColor: normalizeColor(side.backgroundColor, def.backgroundColor),
+        textBoxOpacity: normalizeNumber(side.textBoxOpacity, 0, 1, 1),
+        strokeColor: normalizeColor(side.strokeColor, "#000"),
+        strokeLineWidth: normalizeNumber(side.strokeLineWidth, 1, 6, 1),
+        noticeBackgroundColor: normalizeColor(side.noticeBackgroundColor, "#EEE"),
+        fontFamily: normalizeFont(side.fontFamily, "serif")
     };
 
     return newHandoutSide;
 }
 
-function createDefaultHandoutTextFromParsedJSON(text: HandoutText): HandoutText {
+function createDefaultHandoutTextFromParsedJSON(text: HandoutText, max: number): HandoutText {
     let newHandoutText: HandoutText = {
-        value: text.value ?? "",
+        value: normalizeText(text.value, max, ""),
         isVisible: text.isVisible ?? true,
-        color: text.color ?? "#000000",
-        fontSize: text.fontSize ?? 32,
+        color: normalizeColor(text.color, "#000"),
+        fontSize: normalizeNumber(text.fontSize, 6, 128, 32),
     };
 
     return newHandoutText;

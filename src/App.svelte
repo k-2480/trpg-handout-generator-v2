@@ -10,8 +10,17 @@
     import ToolBar from "./components/ToolBar.svelte";
     import HandoutRow from "./components/HandoutRow.svelte";
     import { exportState } from "./lib/export/export-state.svelte";
+    import { startImportProgress, endImportProgress } from "./lib/import-state.svelte";
 
     const appName = "TRPGハンドアウト生成機";
+
+    const maxUploadFileSize = 5 * 1024 * 1024;
+    const errorMessage = {
+        fileNotFount: "ファイルがありません。",
+        unsupportedFileFormat: "未対応のファイル形式です。",
+        fileSizeExceeded: "最大ファイルサイズ（5MB）を超過しています。",
+    };
+
     let handouts: Handout[] = $state([]);
 
     const save = () => {
@@ -23,19 +32,47 @@
         const target = event.target as HTMLInputElement;
         const file = (target.files as FileList)[0];
 
-        if (!file) {
-            console.error("ファイルがありません。");
-            return;
-        }
-        console.log(file.type);
-        if (!file.type.startsWith("application/json")) {
-            console.error("未対応のファイル形式です。");
-            return;
-        }
+        startImportProgress("読み込み中です。");
 
-        handouts = await openHandout(file);
+        try {
+            if (!file) {
+                console.error(errorMessage.fileNotFount);
+                alert(errorMessage.fileNotFount);
 
-        console.log("OPENED!");
+                target.value = "";
+
+                return;
+            }
+            console.log(file.type);
+            if (!file.type.startsWith("application/json")) {
+                console.error(errorMessage.unsupportedFileFormat);
+                alert(errorMessage.unsupportedFileFormat);
+
+                target.value = "";
+
+                return;
+            }
+            if (file.size > maxUploadFileSize) {
+                console.error(errorMessage.fileSizeExceeded);
+                alert(errorMessage.fileSizeExceeded);
+
+                target.value = "";
+
+                return;
+            }
+
+            const loadedHandouts = await openHandout(file);
+            if (loadedHandouts.length === 0) return;
+
+            handouts = loadedHandouts;
+
+            console.log("OPENED!");
+        } catch (error) {
+            console.error(error);
+            alert(`取り込みが失敗しました：${error}`);
+        } finally {
+            endImportProgress();
+        }
     };
 
     const exportForUdonarium = () => {

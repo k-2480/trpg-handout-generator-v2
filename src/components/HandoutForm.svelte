@@ -1,6 +1,7 @@
 <script lang="ts">
     import { type HandoutSide, BackgroundPattern } from "../lib/handout";
     import { fonts, loadAllFonts } from "../lib/fonts";
+    import { FORM_TEXT_MAX_LENGTH } from "../lib/form-settings";
 
     let { sideName, id, side = $bindable() }: { sideName: "front" | "back"; id: string; side: HandoutSide } = $props();
 
@@ -8,16 +9,27 @@
     const patterns = Object.values(BackgroundPattern);
 </script>
 
-<div class="input-forms">
-    <p>{caption}</p>
+<div class="input-forms {sideName}">
+    <h2>{caption}</h2>
 
     <label for="handout-{id}-{sideName}-title">ハンドアウトタイトル</label>
-    <input type="text" id="handout-{id}-{sideName}-title" bind:value={side.title.value} />
+    <input
+        type="text"
+        id="handout-{id}-{sideName}-title"
+        maxlength={FORM_TEXT_MAX_LENGTH.TITLE}
+        bind:value={side.title.value}
+        placeholder="{FORM_TEXT_MAX_LENGTH.TITLE}文字まで入力可能" />
+
     <label for="handout-{id}-{sideName}-title-color">ハンドアウトタイトル文字色</label>
     <input type="color" id="handout-{id}-{sideName}-title-color" bind:value={side.title.color} />
 
     <label for="handout-{id}-{sideName}-heading">見出し</label>
-    <input type="text" id="handout-{id}-{sideName}-heading" bind:value={side.heading.value} />
+    <input
+        type="text"
+        id="handout-{id}-{sideName}-heading"
+        maxlength={FORM_TEXT_MAX_LENGTH.HEADING}
+        bind:value={side.heading.value}
+        placeholder="{FORM_TEXT_MAX_LENGTH.HEADING}文字まで入力可能" />
     <label for="handout-{id}-{sideName}-heading-font-size">見出しフォントサイズ({side.heading.fontSize}px)</label>
     <input
         type="number"
@@ -33,6 +45,12 @@
         bind:value={side.heading.fontSize} />
 
     <label for="handout-{id}-{sideName}-name">名称</label>
+    <input
+        type="text"
+        id="handout-{id}-{sideName}-name"
+        maxlength={FORM_TEXT_MAX_LENGTH.NAME}
+        bind:value={side.name.value}
+        placeholder="{FORM_TEXT_MAX_LENGTH.NAME}文字まで入力可能" />
     <label for="handout-{id}-{sideName}-name-font-size">名称フォントサイズ</label>
     <input
         type="number"
@@ -40,7 +58,6 @@
         min="6"
         max="128"
         bind:value={side.name.fontSize} />
-    <input type="text" id="handout-{id}-{sideName}-name" bind:value={side.name.value} />
     <input
         type="range"
         id="handout-{id}-{sideName}-name-font-size-range"
@@ -49,7 +66,12 @@
         bind:value={side.name.fontSize} />
 
     <label for="handout-{id}-{sideName}-notice">注釈（条件など）</label>
-    <textarea id="handout-{id}-{sideName}-notice" bind:value={side.notice.value}></textarea>
+    <input
+        id="handout-{id}-{sideName}-notice"
+        maxlength={FORM_TEXT_MAX_LENGTH.NOTICE}
+        bind:value={side.notice.value}
+        placeholder="{FORM_TEXT_MAX_LENGTH.NOTICE}文字まで入力可能" />
+
     <label for="handout-{id}-{sideName}-notice-font-size">注釈フォントサイズ</label>
     <input
         type="number"
@@ -64,8 +86,29 @@
         max="128"
         bind:value={side.notice.fontSize} />
 
+    <label for="handout-{id}-{sideName}-notice-background-color">注釈背景色</label>
+    <input type="color" id="handout-{id}-{sideName}-notice-background-color" bind:value={side.noticeBackgroundColor} />
+
     <label for="handout-{id}-{sideName}-body">本文</label>
-    <textarea id="handout-{id}-{sideName}-body" bind:value={side.body.value}></textarea>
+    <textarea
+        id="handout-{id}-{sideName}-body"
+        maxlength={FORM_TEXT_MAX_LENGTH.BODY}
+        placeholder="{FORM_TEXT_MAX_LENGTH.BODY}文字まで入力可能"
+        bind:value={side.body.value}></textarea>
+
+    <label for="handout-{id}-{sideName}-body-font-size">本文フォントサイズ</label>
+    <input
+        type="number"
+        id="handout-{id}-{sideName}-body-font-size"
+        min="6"
+        max="128"
+        bind:value={side.body.fontSize} />
+    <input
+        type="range"
+        id="handout-{id}-{sideName}-body-font-size-range"
+        min="6"
+        max="128"
+        bind:value={side.body.fontSize} />
 
     <label for="handout-{id}-{sideName}-font-family">フォント</label>
     <select
@@ -97,14 +140,19 @@
         bind:value={side.strokeLineWidth} />
 
     <label for="handout-{id}-{sideName}-background-text">背景文字</label>
-    <input type="text" id="handout-{id}-{sideName}-background-text" bind:value={side.backgroundText} />
+    <input
+        type="text"
+        id="handout-{id}-{sideName}-background-text"
+        maxlength={FORM_TEXT_MAX_LENGTH.BACKGROUND_TEXT}
+        bind:value={side.backgroundText}
+        placeholder="{FORM_TEXT_MAX_LENGTH.BACKGROUND_TEXT}文字まで入力可能" />
 
     <label for="handout-{id}-{sideName}-background-text-size">背景文字フォントサイズ</label>
     <input
         type="number"
         id="handout-{id}-{sideName}-background-text-size"
         min="6"
-        max="128"
+        max="630"
         bind:value={side.backgroundTextSize} />
     <input
         type="range"
@@ -158,8 +206,22 @@
 </div>
 
 <style>
+    h2 {
+        font-size: medium;
+        border-bottom: 1px solid #aaa;
+    }
     .input-forms {
         display: flex;
         flex-direction: column;
+        padding: 1em;
+        padding-top: 0;
+    }
+    .back {
+        background-color: #eee;
+    }
+
+    .switch-text {
+        display: inline-block;
+        cursor: pointer;
     }
 </style>
