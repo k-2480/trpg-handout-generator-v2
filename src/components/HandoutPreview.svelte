@@ -1,9 +1,18 @@
 <script lang="ts">
-    import type { HandoutSide, HandoutText } from "../lib/handout";
+    import type { HandoutSide } from "../lib/handout";
     import { BoxLayout } from "../lib/canvas/box-layout";
     import { renderHandout } from "../lib/canvas/handout-renderer";
 
-    let { sideName, side }: { sideName: "front" | "back"; side: HandoutSide } = $props();
+    let {
+        id,
+        sideName,
+        side,
+    }: {
+        id: string;
+        sideName: "front" | "back";
+        side: HandoutSide;
+    } = $props();
+
     let canvas: HTMLCanvasElement;
 
     const caption = $derived(sideName === "front" ? "オモテ" : "ウラ");
@@ -47,12 +56,14 @@
         { top: 0, left: 40, right: 40, bottom: 20 },
     );
 
+    // ハンドアウト情報（片面）にキャンバスを紐づけ
+
     /**
      * 描画処理
      */
     $effect(() => {
         const currentSide = $state.snapshot(side);
-        renderHandout(canvas, sideName, currentSide, {
+        renderHandout(canvas, currentSide, {
             title: titleLayout,
             heading: headingLayout,
             name: nameLayout,
@@ -62,11 +73,15 @@
     });
 </script>
 
-<!-- 確認用ダミー 本来はcanvas -->
 <div>
     <p>{caption}</p>
     <!-- 実際は630x900くらいがハンドアウトとして文字が潰れないくらいで丁度いいかも CSSで大きさは整えるとして -->
-    <canvas bind:this={canvas} width={canvasWidth} height={canvasHeight}></canvas>
+    <canvas
+        bind:this={canvas}
+        width={canvasWidth}
+        height={canvasHeight}
+        data-handout-id={id}
+        data-handout-side={sideName}></canvas>
 </div>
 
 <style>

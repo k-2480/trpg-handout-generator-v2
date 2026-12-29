@@ -1,12 +1,15 @@
 <script lang="ts">
     import type { Handout } from "./lib/handout";
+
+    import { onMount } from "svelte";
     import { createDefaultHandout } from "./lib/handout-factory";
     import { saveHandout, openHandout } from "./lib/handout-file";
+    import { loadAllFonts } from "./lib/fonts";
+    import { exportHandoutForUdonarium } from "./lib/export/handout-exporter";
 
     import ToolBar from "./components/ToolBar.svelte";
     import HandoutRow from "./components/HandoutRow.svelte";
-    import { onMount } from "svelte";
-    import { loadAllFonts } from "./lib/fonts";
+    import { exportState } from "./lib/export/export-state.svelte";
 
     const appName = "TRPGハンドアウト生成機";
     let handouts: Handout[] = $state([]);
@@ -35,6 +38,12 @@
         console.log("OPENED!");
     };
 
+    const exportForUdonarium = () => {
+        if (exportState.isExporting) return;
+        console.log("export");
+        exportHandoutForUdonarium($state.snapshot(handouts));
+    };
+
     const addHandout = () => {
         handouts.push(createDefaultHandout());
     };
@@ -52,7 +61,7 @@
     });
 </script>
 
-<ToolBar {appName} {save} {open} />
+<ToolBar {appName} {save} {open} {exportForUdonarium} />
 
 <div class="handout-list">
     {#each handouts as handout, index (handout.id)}

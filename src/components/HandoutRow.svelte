@@ -22,8 +22,8 @@
     </div>
 
     <div class="output-container">
-        <HandoutPreview sideName="front" side={handout.front} />
-        <HandoutPreview sideName="back" side={handout.back} />
+        <HandoutPreview id={handout.id} sideName="front" side={handout.front} />
+        <HandoutPreview id={handout.id} sideName="back" side={handout.back} />
     </div>
 </div>
 

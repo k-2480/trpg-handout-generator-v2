@@ -285,7 +285,6 @@ function drawTintedPattern(
  * @param context 
  */
 function drawBackgroundPattern(context: CanvasRenderingContext2D, side: HandoutSide) {
-    context.save();
     const existsBuffer = buffers.some(element => element.cachedPattern === side.backgroundPattern);
 
     if (existsBuffer) {
@@ -332,8 +331,6 @@ function drawBackgroundPattern(context: CanvasRenderingContext2D, side: HandoutS
 
     drawTintedPattern(context, patternCanvas, side.backgroundPatternColor, side.backgroundPatternOpacity);
 
-    context.restore();
-
     if (!buffers.some(element => element.cachedPattern === side.backgroundPattern)) {
         buffers.push({
             cachedPattern: side.backgroundPattern,
@@ -348,7 +345,6 @@ function drawBackgroundPattern(context: CanvasRenderingContext2D, side: HandoutS
  */
 export async function renderHandout(
     canvas: HTMLCanvasElement,
-    sideName: "front" | "back",
     side: HandoutSide,
     layouts: { title: BoxLayout, heading: BoxLayout, name: BoxLayout, notice: BoxLayout, body: BoxLayout }
 ) {
@@ -371,7 +367,9 @@ export async function renderHandout(
     ctx.fillStyle = side.backgroundColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    ctx.save();
     drawBackgroundPattern(ctx, side);
+    ctx.restore();
 
     ctx.textBaseline = "top";
 
