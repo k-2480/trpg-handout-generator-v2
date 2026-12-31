@@ -31,3 +31,8 @@ npm run build
 ```bash
 npx wrangler deploy
 ```
+
+## その他
+
+- AI一部利用
+  - コーディングは人間が行なっていますが、技術的相談、ソースレビュー、テストなどにChatGPTを用いています。
